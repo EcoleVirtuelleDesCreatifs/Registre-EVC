@@ -2,12 +2,20 @@
 @section('title', $document->exists ? 'Modifier le dossier' : 'Nouveau document')
 @section('admin')
     <h1>{{ $document->exists ? 'Modifier le dossier' : 'Nouveau document' }}</h1>
+    @if ($document->exists && ! $document->isEditable())
+        <div class="notice">Correction d’un document validé : la référence et le statut sont conservés. Le PDF sera régénéré avec les informations corrigées ; l’ancienne version reste archivée.</div>
+    @endif
     <p class="lead">Le dossier est créé en <strong>brouillon</strong>. La référence officielle n’est attribuée qu’à la délivrance, après contrôle pédagogique et approbation de la Direction générale.</p>
 
     <form class="card form" method="POST" action="{{ $document->exists ? route('admin.documents.update', $document) : route('admin.documents.store') }}">
         @csrf
         @if ($document->exists) @method('PUT') @endif
 
+        @if ($document->exists && ! $document->isEditable())
+            <label class="full">Justification de la correction <input name="justification" value="{{ old('justification') }}" required maxlength="1000" placeholder="Ex. Correction de la civilité : Madame au lieu de Monsieur"></label>
+            @error('justification')<div class="err-text full">{{ $message }}</div>@enderror
+        @endif
+        @error('document_type_id')<div class="err-text full">{{ $message }}</div>@enderror
         <div class="full"><h2 style="margin:0">Titulaire</h2></div>
         @if ($document->exists)
             <div class="full">

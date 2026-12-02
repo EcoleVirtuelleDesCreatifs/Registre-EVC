@@ -25,7 +25,9 @@ class OfficialDocumentPolicy
 
     public function update(User $user, OfficialDocument $doc): bool
     {
-        return $user->hasPermission('documents.edit') && $doc->isEditable();
+        return $user->hasPermission('documents.edit') && ($doc->isEditable()
+            || ($user->hasPermission('documents.publish') && ! $doc->is_legacy
+                && in_array($doc->status, ['approuve', 'publie'], true)));
     }
 
     /** Activer/désactiver la consultation en ligne du PDF : possible dès qu'un PDF existe. */

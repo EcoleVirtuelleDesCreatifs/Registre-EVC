@@ -129,19 +129,35 @@ class DocumentController extends Controller
     {
         Gate::authorize('update', $document);
         $data = $this->validated($request, false);
-        $before = $document->getAttributes();
-
-        $document->update([
-            'document_type_id' => $data['document_type_id'],
-            'holder_id' => $data['holder_id'] ?? $document->holder_id,
-            'formation' => $data['formation'] ?? null,
-            'promotion' => $data['promotion'] ?? null,
-            'pdf_public' => $request->boolean('pdf_public'),
-            'internal_note' => $data['internal_note'] ?? null,
-            'details' => $this->details($request),
-            'updated_by' => $request->user()->id,
+        $correction = ! $document->isEditable();
+        $request->validate([
+            'justification' => [$correction ? 'required' : 'nullable', 'string', 'max:1000'],
+            'document_type_id' => $document->reference ? [Rule::in([$document->document_type_id])] : [],
         ]);
-        AuditLogger::log('modification', 'Dossier modifié', $document, null, AuditLogger::diff($before, $document->getAttributes()));
+
+        DB::transaction(function () use ($document, $request, $data, $correction) {
+            $document = OfficialDocument::whereKey($document->id)->lockForUpdate()->firstOrFail();
+            Gate::authorize('update', $document);
+            abort_if($correction !== ! $document->isEditable(), 409);
+            abort_if($document->reference && (int) $data['document_type_id'] !== (int) $document->document_type_id, 422);
+            $before = $document->getAttributes();
+
+            $document->update([
+                'document_type_id' => $data['document_type_id'],
+                'holder_id' => $data['holder_id'] ?? $document->holder_id,
+                'formation' => $data['formation'] ?? null,
+                'promotion' => $data['promotion'] ?? null,
+                'pdf_public' => $request->boolean('pdf_public'),
+                'internal_note' => $data['internal_note'] ?? null,
+                'details' => $this->details($request),
+                'updated_by' => $request->user()->id,
+            ]);
+            if ($correction && $document->reference) {
+                app(DocumentRenderer::class)->generate($document->fresh(['type', 'holder']), $request->user(), true);
+                $document->refresh();
+            }
+            AuditLogger::log('modification', 'Dossier modifié'.($correction ? ' : '.$request->input('justification') : ''), $document, null, AuditLogger::diff($before, $document->getAttributes()));
+        });
 
         return redirect()->route('admin.documents.show', $document)->with('status', 'Dossier mis à jour.');
     }

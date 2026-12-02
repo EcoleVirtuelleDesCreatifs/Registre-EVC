@@ -112,7 +112,7 @@ class DocumentRenderer
      * Produit et fige le PDF officiel au moment de la délivrance.
      * Le fichier n'est jamais régénéré après publication.
      */
-    public function generate(OfficialDocument $doc, User $user): string
+    public function generate(OfficialDocument $doc, User $user, bool $correction = false): string
     {
         if ($doc->is_legacy) {
             throw new WorkflowException('Les documents historiques ne sont pas regénérés : leur PDF d’origine fait foi.');
@@ -120,14 +120,19 @@ class DocumentRenderer
         if (! $doc->reference) {
             throw new WorkflowException('Le PDF officiel ne peut être généré qu’après l’attribution de la référence.');
         }
-        if (in_array($doc->status, ['publie', 'revoque'], true)) {
+        if ($correction) {
+            abort_unless($user->hasPermission('documents.edit') && $user->hasPermission('documents.publish'), 403);
+        }
+        if ($doc->status === 'revoque' || ($doc->status === 'publie' && ! $correction)) {
             throw new WorkflowException('Le document est publié : son PDF officiel est figé.');
         }
 
         $bytes = $this->pdf($doc, false);
         $hash = hash('sha256', $bytes);
         $path = 'documents/'.$doc->reference.'-'.Str::lower(Str::random(8)).'.pdf';
-        Storage::disk('local')->put($path, $bytes);
+        if (! Storage::disk('local')->put($path, $bytes)) {
+            throw new WorkflowException('Impossible d’enregistrer le PDF officiel.');
+        }
 
         $old = $doc->generated_pdf_path;
         $doc->update([
