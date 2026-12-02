@@ -29,7 +29,10 @@
             </div>
         </div>
         <div class="row">
-            @can('update', $document)<a class="btn ghost" href="{{ route('admin.documents.edit', $document) }}">Modifier</a>@endcan
+            @can('update', $document)<a class="btn ghost" href="{{ route('admin.documents.edit', $document) }}">Modifier le document</a>@endcan
+            @can('holders.manage')
+                <a class="btn ghost" href="{{ route('admin.beneficiaires.edit', $document->holder) }}">Modifier le nom et les informations du titulaire</a>
+            @endcan
             @if ($document->isPublic())<a class="btn ghost" target="_blank" rel="noopener" href="{{ route('public.show', $document->reference) }}">Voir la page publique ↗</a>@endif
         </div>
     </div>
