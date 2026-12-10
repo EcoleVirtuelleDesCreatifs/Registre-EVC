@@ -49,6 +49,7 @@
                 <div class="k">Référence</div><div class="v">{{ $doc->reference }}</div>
                 <div class="k">Document</div><div class="v">{{ $doc->type->label }}</div>
                 @if ($doc->formationLabel())<div class="k">Formation</div><div class="v">{{ $doc->formationLabel() }}</div>@endif
+                @if ($doc->modules())<div class="k">Modules</div><div class="v">{{ implode(' · ', $doc->modules()) }}</div>@endif
                 <div class="k">Délivré le</div><div class="v">{{ $doc->issuedFr() }}</div>
                 <div class="k">Statut</div><div class="v">Valide</div>
             </div>

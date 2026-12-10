@@ -280,6 +280,9 @@ class DocumentWorkflow
     {
         $missing = [];
         $code = $doc->type->code;
+        if ($doc->isCustomFormation() && ! $doc->detail('formation_intitule')) {
+            $missing[] = 'intitulé de la formation personnalisée';
+        }
         if ($code === 'attestation_formation') {
             if (! $doc->detail('inscription')) {
                 $missing[] = 'date d’inscription';

@@ -12,6 +12,7 @@
         <div class="name b" style="font-size:{{ F::nameSize($c['name'], ['38pt', '32pt', '27pt']) }}">{{ $c['name'] }}</div>
         <div class="lead2">le</div><div class="title b">Certificat Professionnel</div>
         <div class="prog b">en {{ $c['formationLabel'] ?: '…' }}</div>
+        @if (! empty($c['modules']))<div class="modules">Modules : {{ implode(' · ', $c['modules']) }}</div>@endif
         @if (! empty($c['details']['mention']))<div class="mention">{{ $c['details']['mention'] }}</div>@endif
         <div class="body">avec tous les droits, privilèges et prérogatives qui s’y rattachent.</div>
         <div class="formula">En foi de quoi, le présent certificat, revêtu du sceau de l’École et des signatures des autorités habilitées, lui est délivré.<br>Fait à Abidjan, {{ $c['issued'] ? F::solemnDate($c['issued']) : 'le … (date de délivrance)' }}.</div>
