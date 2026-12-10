@@ -298,14 +298,20 @@ class DocumentController extends Controller
 
         return response()->json(['text' => \App\Support\FrenchText::recommendation(
             $name, $request->query('civilite', 'M'), $request->query('signataire', 'dg'),
-            $formation ? config('evc.formations.'.$formation) : null, $certificate
+            $formation ? (($formation === config('evc.formation_personnalisee') ? trim((string) $request->query('intitule')) : '')
+                ?: config('evc.formations.'.$formation)) : null, $certificate
         )]);
     }
 
     /** Champs de contenu propres au type de document (vides ignorés). */
     private function details(Request $request): ?array
     {
-        $details = array_filter((array) $request->input('details', []), fn ($v) => ! blank($v));
+        $details = (array) $request->input('details', []);
+        // Intitulé et modules propres aux formations personnalisées uniquement
+        if ($request->input('formation') !== config('evc.formation_personnalisee')) {
+            unset($details['formation_intitule'], $details['modules']);
+        }
+        $details = array_filter($details, fn ($v) => ! blank($v));
 
         return $details ?: null;
     }
@@ -326,6 +332,8 @@ class DocumentController extends Controller
             'holder_external_id' => ['nullable', 'string', 'max:80', Rule::unique('document_holders', 'external_id')],
             'internal_note' => ['nullable', 'string', 'max:2000'],
             'details' => ['nullable', 'array'],
+            'details.formation_intitule' => [Rule::requiredIf($request->input('formation') === config('evc.formation_personnalisee')), 'nullable', 'string', 'max:160'],
+            'details.modules' => ['nullable', 'string', 'max:2000'],
             'details.civilite' => ['nullable', 'in:M,Mme'],
             'details.signataire' => ['nullable', Rule::in(array_keys(config('evc.signataires')))],
             'details.mention' => ['nullable', 'string', 'max:80'],
@@ -352,6 +360,7 @@ class DocumentController extends Controller
             'details.corps' => ['nullable', 'string', 'max:6000'],
         ], [
             'formation.required' => 'La formation est obligatoire pour ce type de document.',
+            'details.formation_intitule.required' => 'Indiquez l’intitulé de la formation personnalisée.',
             'holder_name.required_without' => 'Choisissez un titulaire existant ou saisissez un nouveau nom.',
             'holder_id.required_without' => 'Choisissez un titulaire existant ou saisissez un nouveau nom.',
             'holder_external_id.unique' => 'Ce matricule My EVC appartient déjà à un autre titulaire.',

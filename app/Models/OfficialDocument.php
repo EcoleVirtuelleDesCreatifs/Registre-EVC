@@ -103,7 +103,31 @@ class OfficialDocument extends Model
 
     public function formationLabel(): ?string
     {
+        if ($this->isCustomFormation() && filled($title = $this->detail('formation_intitule'))) {
+            return $title;
+        }
+
         return $this->formation ? config("evc.formations.{$this->formation}", $this->formation) : null;
+    }
+
+    /** Formation personnalisée (sur mesure) : intitulé et modules propres au dossier. */
+    public function isCustomFormation(): bool
+    {
+        return $this->formation !== null && $this->formation === config('evc.formation_personnalisee');
+    }
+
+    /** Modules de la formation personnalisée (un par ligne dans la saisie). */
+    public function modules(): array
+    {
+        return self::splitModules($this->detail('modules'));
+    }
+
+    public static function splitModules(?string $text): array
+    {
+        return array_values(array_filter(array_map(
+            fn ($l) => trim(preg_replace('/^\s*(?:[-•*·]|\d+[.)])\s*/u', '', $l)),
+            preg_split('/\R/u', (string) $text)
+        ), fn ($l) => $l !== ''));
     }
 
     public function issuedFr(): string

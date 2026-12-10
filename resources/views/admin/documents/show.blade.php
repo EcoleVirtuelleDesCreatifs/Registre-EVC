@@ -55,7 +55,8 @@
                 <div class="kv">
                     <span class="k">Titulaire</span><span class="v"><a href="{{ route('admin.beneficiaires.show', $document->holder) }}">{{ $document->holder?->full_name }}</a></span>
                     <span class="k">Document</span><span class="v">{{ $document->type?->label }}</span>
-                    <span class="k">Formation</span><span class="v">{{ $document->formationLabel() ?? '—' }}</span>
+                    <span class="k">Formation</span><span class="v">{{ $document->formationLabel() ?? '—' }}@if ($document->isCustomFormation()) <span class="fileinfo">(formation personnalisée)</span>@endif</span>
+                    @if ($document->modules())<span class="k">Modules</span><span class="v">{{ implode(' · ', $document->modules()) }}</span>@endif
                     <span class="k">Promotion</span><span class="v">{{ $document->promotion ?? '—' }}</span>
                     <span class="k">Référence</span><span class="v">{{ $document->reference ?? 'Attribuée à la délivrance' }}</span>
                     <span class="k">Date de délivrance</span><span class="v">{{ $document->issuedFr() }}</span>

@@ -22,6 +22,7 @@
 .dp .cc .lead2{margin-top:2.5mm;font-size:11.3pt;font-style:italic;color:#3b4470}
 .dp .cc .title{margin-top:1mm;font-size:24pt;letter-spacing:3pt;text-transform:uppercase;color:#b8893a}
 .dp .cc .prog{margin-top:1.5mm;font-size:15.5pt}
+.dp .cc .modules{margin:1.2mm auto 0;max-width:200mm;font-size:9.6pt;color:#3b4470;line-height:1.3}
 .dp .cc .mention{margin-top:1.5mm;font-size:11pt;font-style:italic;color:#b8893a}
 .dp .cc .body{margin-top:2.5mm;font-size:10.6pt;font-style:italic;color:#3b4470}
 .dp .cc .formula{margin-top:3mm;font-size:10.2pt;line-height:1.5;font-style:italic;color:#3b4470}

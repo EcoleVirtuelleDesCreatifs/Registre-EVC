@@ -81,7 +81,7 @@ class MyEvcController extends Controller
                 'source' => 'my_evc',
                 'internal_note' => trim(($data['commentaire'] ?? '')."\nCritères transmis par My EVC : ".json_encode($data['criteres'] ?? [], JSON_UNESCAPED_UNICODE)),
                 'details' => array_filter(array_merge(
-                    \Illuminate\Support\Arr::only($data['details'] ?? [], ['inscription', 'statut', 'contenu', 'format', 'fin_formation', 'poste', 'debut', 'fin', 'missions', 'mention']),
+                    \Illuminate\Support\Arr::only($data['details'] ?? [], ['inscription', 'statut', 'contenu', 'format', 'fin_formation', 'poste', 'debut', 'fin', 'missions', 'mention', 'formation_intitule', 'modules']),
                     ['civilite' => $data['civilite'] ?? null]
                 )) ?: null,
             ]);

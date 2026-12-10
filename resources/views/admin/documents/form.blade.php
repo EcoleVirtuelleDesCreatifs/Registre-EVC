@@ -47,6 +47,13 @@
             </select>
         </label>
         @error('formation')<div class="err-text full">{{ $message }}</div>@enderror
+        @php $fp = config('evc.formation_personnalisee'); $dv = fn ($k) => old('details.'.$k, $document->detail($k)); @endphp
+        <div class="full notice" data-perso>Formation personnalisée : précisez l’intitulé exact et les modules suivis. Ils remplacent le libellé standard sur le document, la page de vérification et les exports.</div>
+        <label class="full" data-perso>Intitulé de la formation
+            <input name="details[formation_intitule]" value="{{ $dv('formation_intitule') }}" maxlength="160" placeholder="ex. Communication digitale et création de contenus pour les institutions"></label>
+        <label class="full" data-perso>Modules (un par ligne)
+            <textarea name="details[modules]" rows="5" maxlength="2000" placeholder="Identité visuelle et charte graphique&#10;Création de visuels pour les réseaux sociaux&#10;Stratégie éditoriale">{{ $dv('modules') }}</textarea></label>
+        @error('details.formation_intitule')<div class="err-text full">{{ $message }}</div>@enderror
         <label>Promotion <input name="promotion" value="{{ old('promotion', $document->promotion) }}" placeholder="ex. 2026-A"></label>
         <label class="check" style="align-self:end"><input type="hidden" name="pdf_public" value="0"><input type="checkbox" name="pdf_public" value="1" @checked(old('pdf_public', $document->exists ? $document->pdf_public : true))> PDF consultable après vérification publique</label>
         <label class="full">Note interne (jamais publiée) <textarea name="internal_note" rows="3">{{ old('internal_note', $document->internal_note) }}</textarea></label>
@@ -134,6 +141,15 @@
             .then(function (j) { box.textContent = j.reference || '—'; }).catch(function () { box.textContent = '—'; });
     }
     type.addEventListener('change', refresh); formation.addEventListener('change', refresh); refresh();
+    // Formation personnalisée : intitulé et modules libres
+    function togglePerso() {
+        var on = formation.value === @json(config('evc.formation_personnalisee'));
+        document.querySelectorAll('[data-perso]').forEach(function (el) {
+            el.style.display = on ? '' : 'none';
+            el.querySelectorAll('input,textarea').forEach(function (i) { i.disabled = !on; });
+        });
+    }
+    formation.addEventListener('change', togglePerso); togglePerso();
     // Champs propres au type de document
     var codes = @json($types->pluck('code', 'id'));
     function toggleFields() {
@@ -149,7 +165,7 @@
     if (tb) tb.addEventListener('click', function () {
         var hid = document.getElementById('holder-id'), params = new URLSearchParams({
             holder: hid ? hid.value : @json($document->holder_id), name: (document.querySelector('[name=holder_name]') || {}).value || '',
-            formation: formation.value, civilite: document.querySelector('[name="details[civilite]"]').value,
+            formation: formation.value, intitule: (document.querySelector('[name="details[formation_intitule]"]') || {}).value || '', civilite: document.querySelector('[name="details[civilite]"]').value,
             signataire: document.querySelector('[name="details[signataire]"]').value });
         fetch(@json(route('admin.documents.template-text')) + '?' + params, { headers: { 'Accept': 'application/json' } })
             .then(function (r) { return r.json(); }).then(function (j) {

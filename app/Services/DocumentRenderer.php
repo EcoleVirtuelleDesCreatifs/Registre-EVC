@@ -32,6 +32,7 @@ class DocumentRenderer
             'type' => $doc->type->code,
             'name' => $doc->holder->full_name,
             'formationLabel' => $doc->formationLabel(),
+            'modules' => $doc->isCustomFormation() ? $doc->modules() : [],
             'reference' => $doc->reference,
             'issued' => $issued,
             'year' => substr($issued ?? now()->toDateString(), 0, 4),

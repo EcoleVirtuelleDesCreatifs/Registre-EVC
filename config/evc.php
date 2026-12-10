@@ -77,7 +77,12 @@ return [
         'DG' => 'Infographie et Design Graphique',
         'CM' => 'Community Management et Social Media Management',
         'GIA' => 'Bureautique et informatique (GIA)',
+        // Formation sur mesure : intitulé et modules saisis dans le dossier (details.formation_intitule / details.modules)
+        'FP' => 'Formation personnalisée',
     ],
+
+    // Code de la formation dont l'intitulé et les modules sont libres
+    'formation_personnalisee' => 'FP',
 
     /*
     | Critères du contrôle pédagogique (tous obligatoires pour un certificat).
@@ -130,6 +135,7 @@ return [
         'DG' => 'Adobe Photoshop, Illustrator et InDesign',
         'CM' => '',
         'GIA' => '',
+        'FP' => '',
     ],
 
     'statuts_formation' => [

@@ -22,7 +22,7 @@
             <h2>Colonnes attendues</h2>
             <table>
                 <tr><td class="num">type</td><td>certificat, attestation_formation, attestation_stage, recommandation</td></tr>
-                <tr><td class="num">formation</td><td>DG, CM ou GIA (obligatoire pour certificats et attestations de formation)</td></tr>
+                <tr><td class="num">formation</td><td>DG, CM, GIA ou FP — formation personnalisée, intitulé et modules à compléter dans le dossier (obligatoire pour certificats et attestations de formation)</td></tr>
                 <tr><td class="num">titulaire</td><td>Nom complet — obligatoire</td></tr>
                 <tr><td class="num">promotion</td><td>facultatif</td></tr>
                 <tr><td class="num">email</td><td>facultatif</td></tr>

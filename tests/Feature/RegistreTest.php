@@ -35,6 +35,42 @@ class RegistreTest extends TestCase
         ]);
     }
 
+    public function test_custom_formation_with_title_and_modules(): void
+    {
+        $user = $this->user('secretariat');
+        $type = DocumentType::where('code', 'attestation_formation')->first();
+        $holder = DocumentHolder::create(['full_name' => 'Mamadou Camara']);
+
+        // Intitulé obligatoire pour une formation personnalisée
+        $this->actingAs($user)->post('/admin/documents', [
+            'document_type_id' => $type->id, 'holder_id' => $holder->id, 'formation' => 'FP',
+        ])->assertSessionHasErrors('details.formation_intitule');
+
+        $this->actingAs($user)->post('/admin/documents', [
+            'document_type_id' => $type->id, 'holder_id' => $holder->id, 'formation' => 'FP',
+            'details' => ['formation_intitule' => 'Communication institutionnelle', 'modules' => "- Identité visuelle\n2. Réseaux sociaux\n\n", 'inscription' => '2026-12-01'],
+        ])->assertRedirect();
+
+        $doc = OfficialDocument::where('holder_id', $holder->id)->firstOrFail();
+        $this->assertSame('Communication institutionnelle', $doc->formationLabel());
+        $this->assertSame(['Identité visuelle', 'Réseaux sociaux'], $doc->modules());
+        $this->assertSame('EVC-ATT', $type->prefixFor('FP'));
+        $this->assertSame('EVC-FP', DocumentType::where('code', 'certificat')->first()->prefixFor('FP'));
+
+        $html = app(\App\Services\DocumentRenderer::class)->html($doc);
+        $this->assertStringContainsString('Communication institutionnelle', $html);
+        $this->assertStringContainsString('Réseaux sociaux', $html);
+
+        // Les champs personnalisés sont ignorés pour une formation standard
+        $this->actingAs($user)->put('/admin/documents/'.$doc->id, [
+            'document_type_id' => $type->id, 'formation' => 'DG',
+            'details' => ['formation_intitule' => 'X', 'modules' => 'Y', 'inscription' => '2026-12-01'],
+        ])->assertRedirect();
+        $doc->refresh();
+        $this->assertNull($doc->detail('formation_intitule'));
+        $this->assertSame('Infographie et Design Graphique', $doc->formationLabel());
+    }
+
     public function test_reference_normalisation(): void
     {
         $this->assertSame('EVC-DG-2026-0001', Reference::normalize(' evc–dg_2026 0001 '));

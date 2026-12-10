@@ -5,6 +5,7 @@
     $rows = array_filter([
         ['Formation', e($c['formationLabel'] ?: '…')],
         ! empty($d['contenu']) ? ['Contenu', e($d['contenu'])] : null,
+        ! empty($c['modules']) ? ['Modules', implode('<br>', array_map(fn ($m) => '• '.e($m), $c['modules']))] : null,
         ['Date d’inscription', F::date($d['inscription'] ?? null)],
         $st === 'achevee' ? ['Fin de formation', F::date($d['fin_formation'] ?? null)] : null,
         ! empty($d['format']) ? ['Format', e($d['format'])] : null,
