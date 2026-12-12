@@ -34,10 +34,12 @@ body { background: {{ $embed ? '#fff' : '#e9e4d8' }}; }
 .dp .cc .body { margin-top: 1.6mm; line-height: 1.2; }
 .dp .cc .formula { margin-top: 2.2mm; line-height: 1.28; }
 .dp .csig .who, .dp .csig .role, .dp .asig .who, .dp .asig .role, .dp .asig .t { line-height: 1.25; }
-.dp .ac .pp { line-height: 1.38; } .dp .ac .nm { line-height: 1.15; }
-.dp .ac table.card td { line-height: 1.3; } .dp .ac .note { line-height: 1.35; }
-.dp .ac .intro { line-height: 1.3; } .dp .ac table.ms td { line-height: 1.3; }
-.dp .ac .formula { line-height: 1.38; } .dp .abot .date { line-height: 1.3; }
+.dp .ac .pp { line-height: 1.1; } .dp .ac .nm { line-height: .9; }
+.dp .ac .inst, .dp .ac .place, .dp .ac .title, .dp .ac .sub, .dp .ac .ref { line-height: .95; }
+/* Attestations : interlignes calibrés sur l'aperçu navigateur (dompdf les applique environ 1,4 fois plus grands). */
+.dp .ac table.card td { line-height: .88; } .dp .ac .note { line-height: 1.02; }
+.dp .ac .intro { line-height: 1.0; } .dp .ac table.ms td { line-height: .98; }
+.dp .ac .formula { line-height: 1.1; } .dp .abot .date { line-height: 1.3; }
 .dp .lbody p, .dp .lbody .closing { line-height: 1.42; } .dp .lfoot { line-height: 1.3; }
 .dp .qrbox .ph { padding-top: 0; line-height: 1.25; }
 .dp .cc { top: 13mm; } .dp .cc .logo { height: 11mm; } .dp .cc .inst { margin-top: 1.5mm; }
