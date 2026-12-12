@@ -32,6 +32,7 @@ Route::middleware(['throttle:verification', 'track'])->group(function () {
     Route::get('/q/{token}', [PublicController::class, 'qr'])->where('token', '[A-Za-z0-9]{20,64}')->name('public.qr');
     Route::get('/v/{reference}/document.pdf', [PublicController::class, 'pdf'])->name('public.pdf');
     Route::get('/v/{reference}/apercu', [PublicController::class, 'preview'])->name('public.preview');
+    Route::get('/v/{reference}/document', [PublicController::class, 'render'])->name('public.render');
 });
 
 /*

@@ -96,6 +96,12 @@ class OfficialDocument extends Model
         return in_array($this->status, ['publie', 'revoque'], true) && $this->reference !== null;
     }
 
+    /** Document produit par le gabarit (non historique) : son rendu peut être affiché tel quel. */
+    public function hasPublicRender(): bool
+    {
+        return ! $this->is_legacy && $this->generated_pdf_path !== null && $this->type !== null;
+    }
+
     public function statusLabel(): string
     {
         return config("evc.statuses.{$this->status}", $this->status);
