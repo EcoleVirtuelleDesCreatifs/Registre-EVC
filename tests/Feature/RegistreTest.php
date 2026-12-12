@@ -133,6 +133,12 @@ class RegistreTest extends TestCase
         $this->get('/v/'.$ref)->assertOk()->assertSee('Awa Koné');
         $this->get('/q/'.$doc->fresh()->public_token)->assertOk()->assertSee($ref);
 
+        // Même mise en page que l'admin : rendu officiel, boutons et empreinte
+        $this->get('/v/'.$ref)->assertSee('Document officiel')->assertSee('Aperçu plein écran')
+            ->assertSee('/v/'.$ref.'/document', false)->assertSee($doc->fresh()->pdf_sha256);
+        $this->get('/v/'.$ref.'/document?embed=1')->assertOk()->assertSee('Awa Koné');
+        $this->get('/v/EVC-DG-2026-9999/document')->assertNotFound();
+
         // Révocation
         $wf->revoke($doc->fresh(), $dg, 'Erreur matérielle constatée sur le dossier.');
         $this->get('/v/'.$ref)->assertOk()->assertSee('Révoqué');

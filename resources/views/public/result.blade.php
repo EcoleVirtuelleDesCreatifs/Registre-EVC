@@ -83,7 +83,47 @@
                 </script>
                 @endpush
             @endif
-            @if ($doc->pdf_public && ($doc->pdf_path || $doc->preview_path))
+            @if ($doc->pdf_public && $doc->hasPublicRender())
+                @php
+                    $land = $doc->type->code === 'certificat';
+                    $w = $land ? 1123 : 794; $h = $land ? 794 : 1123;
+                    $v = substr($doc->generated_sha256 ?? $doc->pdf_sha256 ?? '', 0, 12);
+                @endphp
+                <div class="officiel{{ $land ? '' : ' portrait' }}">
+                    <h3 class="doc-title">Document officiel</h3>
+                    <div class="sheet-frame" style="--w:{{ $w }};--h:{{ $h }}" data-sheet>
+                        <iframe src="{{ route('public.render', [$doc->reference, 'embed' => 1, 'v' => $v]) }}" title="Document {{ $doc->reference }}" scrolling="no" loading="lazy" tabindex="-1"
+                            style="width:{{ $w }}px;height:{{ $h }}px"></iframe>
+                    </div>
+                    @if ($doc->generated_at)
+                        <p class="fileinfo">PDF officiel généré le {{ $doc->generated_at->format('d/m/Y à H:i') }}@if ($doc->template_version) (gabarit {{ $doc->template_version }})@endif.</p>
+                    @endif
+                    <div class="acts" style="margin-top:6px">
+                        <a class="btn ghost" target="_blank" rel="noopener" href="{{ route('public.render', [$doc->reference, 'v' => $v]) }}">Aperçu plein écran</a>
+                        @if ($doc->pdf_path)
+                            <a class="btn ghost" target="_blank" rel="noopener" href="{{ route('public.pdf', [$doc->reference, 'v' => $v]) }}">PDF officiel</a>
+                            <a class="btn ghost" href="{{ route('public.pdf', [$doc->reference, 'telecharger' => 1]) }}">Télécharger le PDF</a>
+                        @endif
+                    </div>
+                    @if ($doc->pdf_sha256)
+                        <p class="fileinfo" style="word-break:break-all;margin-bottom:0">Empreinte SHA-256 du PDF publié :<br><code>{{ $doc->pdf_sha256 }}</code></p>
+                    @endif
+                </div>
+                @push('scripts')
+                <script>
+                (function () {
+                    var frames = document.querySelectorAll('[data-sheet]');
+                    function fit() {
+                        frames.forEach(function (box) {
+                            var w = +getComputedStyle(box).getPropertyValue('--w'), f = box.querySelector('iframe');
+                            f.style.transform = 'scale(' + (box.clientWidth / w) + ')';
+                        });
+                    }
+                    fit(); window.addEventListener('resize', fit);
+                })();
+                </script>
+                @endpush
+            @elseif ($doc->pdf_public && ($doc->pdf_path || $doc->preview_path))
                 <div class="doc">
                     <div class="lbl">Exemplaire officiel enregistré</div>
                     @if ($doc->preview_path)

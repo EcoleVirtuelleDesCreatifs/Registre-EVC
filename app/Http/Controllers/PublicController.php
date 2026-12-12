@@ -4,6 +4,7 @@ namespace App\Http\Controllers;
 
 use App\Models\OfficialDocument;
 use App\Models\Verification;
+use App\Services\DocumentRenderer;
 use App\Support\Reference;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\Log;
@@ -71,6 +72,18 @@ class PublicController extends Controller
 
         return Storage::disk('local')->response($doc->preview_path, null, [
             'X-Robots-Tag' => 'noindex',
+            'Cache-Control' => 'private, max-age=600',
+        ]);
+    }
+
+    /** Rendu HTML de l'exemplaire officiel (même gabarit que le PDF), pour l'aperçu et le plein écran. */
+    public function render(Request $request, string $reference, DocumentRenderer $renderer): Response
+    {
+        $doc = $this->publishedDocument($reference);
+        abort_unless($doc->pdf_public && $doc->hasPublicRender(), 404);
+
+        return response($renderer->html($doc, false, false, $request->boolean('embed')), 200, [
+            'X-Robots-Tag' => 'noindex, nofollow',
             'Cache-Control' => 'private, max-age=600',
         ]);
     }
