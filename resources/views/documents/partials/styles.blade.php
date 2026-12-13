@@ -194,4 +194,20 @@
 .dp .cm-auth{position:relative;margin-top:4mm;border:.4mm solid #b8893a;padding:1.6mm 14mm 1.6mm 2.5mm}
 .dp .cm-auth .t{color:#f39c1f;font-size:7.4pt;letter-spacing:2pt;text-transform:uppercase}
 .dp .cm-auth .c{font-family:monospace;font-size:9pt;color:#122a49;margin-top:1mm}
+/* Ajustement automatique quand le contenu est long : le texte ne passe jamais sous la signature. */
+.fit1 .dp .ac{top:13mm}.fit1 .dp .ac .logo{height:10mm}.fit1 .dp .ac .inst{font-size:17.5pt}.fit1 .dp .ac .title{margin-top:3mm;font-size:19.5pt}
+.fit1 .dp .ac .pp{margin-top:2.6mm;font-size:10pt;line-height:1.45}.fit1 .dp .ac .nm{margin-top:1.8mm}
+.fit1 .dp .ac table.card{margin-top:2.4mm}.fit1 .dp .ac table.card td{padding:1.1mm 4mm;font-size:9.4pt;line-height:1.25}
+.fit1 .dp .ac .note{margin-top:3.5mm;padding:2.2mm 4.5mm;font-size:9pt;line-height:1.4}.fit1 .dp .ac .formula{margin-top:2.6mm;font-size:9.8pt;line-height:1.45}
+.fit1 .dp .ac .intro{font-size:9pt;line-height:1.35}.fit1 .dp .ac table.ms td{padding:.6mm 0;font-size:8.9pt;line-height:1.32}.fit1 .dp .ac .mt{margin-top:3mm}
+.fit2 .dp .ac{top:12mm}.fit2 .dp .ac .logo{height:9mm}.fit2 .dp .ac .inst{font-size:16pt}.fit2 .dp .ac .rule{margin-top:2mm}.fit2 .dp .ac .title{margin-top:2.4mm;font-size:18pt}
+.fit2 .dp .ac .pp{margin-top:2mm;font-size:9.4pt;line-height:1.38}.fit2 .dp .ac .nm{margin-top:1.4mm}
+.fit2 .dp .ac table.card{margin-top:2mm}.fit2 .dp .ac table.card td{padding:.8mm 3.5mm;font-size:8.8pt;line-height:1.2}
+.fit2 .dp .ac .note{margin-top:2.6mm;padding:1.8mm 4mm;font-size:8.5pt;line-height:1.35}.fit2 .dp .ac .formula{margin-top:2mm;font-size:9.2pt;line-height:1.38}
+.fit2 .dp .ac .intro{font-size:8.6pt;line-height:1.3}.fit2 .dp .ac table.ms td{padding:.4mm 0;font-size:8.4pt;line-height:1.26}.fit2 .dp .ac .mt{margin-top:2.4mm}
+.fit3 .dp .ac{top:11.5mm}.fit3 .dp .ac .logo{height:8mm}.fit3 .dp .ac .inst{font-size:15pt}.fit3 .dp .ac .rule{margin-top:1.6mm}.fit3 .dp .ac .title{margin-top:2mm;font-size:16.5pt}
+.fit3 .dp .ac .pp{margin-top:1.6mm;font-size:8.8pt;line-height:1.32}.fit3 .dp .ac .nm{margin-top:1mm}
+.fit3 .dp .ac table.card{margin-top:1.6mm}.fit3 .dp .ac table.card td{padding:.6mm 3mm;font-size:8.2pt;line-height:1.16}
+.fit3 .dp .ac .note{margin-top:2mm;padding:1.4mm 3.5mm;font-size:8pt;line-height:1.3}.fit3 .dp .ac .formula{margin-top:1.6mm;font-size:8.6pt;line-height:1.32}
+.fit3 .dp .ac .intro{font-size:8.2pt;line-height:1.26}.fit3 .dp .ac table.ms td{padding:.3mm 0;font-size:8pt;line-height:1.2}.fit3 .dp .ac .mt{margin-top:2mm}
 </style>

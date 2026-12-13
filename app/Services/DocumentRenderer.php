@@ -10,6 +10,7 @@ use chillerlan\QRCode\QRCode;
 use chillerlan\QRCode\QROptions;
 use Dompdf\Dompdf;
 use Dompdf\Options;
+use Illuminate\Support\Facades\Cache;
 use Illuminate\Support\Facades\Storage;
 use Illuminate\Support\Str;
 
@@ -23,6 +24,11 @@ class DocumentRenderer
 
     /** 1 / 1,28 : hauteur de ligne de Lora (ascendante 1006 + descendante 274, pour 1000 unités). */
     public const FONT_HEIGHT_RATIO = 0.78125;
+
+    /** Paliers de resserrement (.fit1 … .fitN) si le texte d'une attestation atteint la zone de signature. */
+    public const FIT_LEVELS = 3;
+
+    private const FIT_TYPES = ['attestation_formation', 'attestation_stage'];
 
     /** Données transmises au gabarit. */
     public function context(OfficialDocument $doc, bool|string $specimen = false): array
@@ -67,8 +73,9 @@ class DocumentRenderer
         return $doc->reference ? false : true;
     }
 
-    public function html(OfficialDocument $doc, bool $pdf = false, bool|string|null $specimen = null, bool $embed = false): string
+    public function html(OfficialDocument $doc, bool $pdf = false, bool|string|null $specimen = null, bool $embed = false, ?int $fit = null): string
     {
+        $fit ??= $pdf ? 0 : $this->fitLevel($doc, $specimen);
         $ctx = $this->context($doc, $specimen ?? $this->watermarkFor($doc));
         $asset = $pdf
             ? fn (string $f) => public_path('documents-assets/'.$f)
@@ -79,12 +86,20 @@ class DocumentRenderer
             'asset' => $asset,
             'pdf' => $pdf,
             'embed' => $embed,
+            'fit' => $fit,
             'landscape' => in_array($ctx['type'], self::LANDSCAPE, true),
             'title' => $doc->type->label.' — '.$ctx['name'].($ctx['reference'] ? ' — '.$ctx['reference'] : ''),
         ])->render();
     }
 
     public function pdf(OfficialDocument $doc, bool|string|null $specimen = null): string
+    {
+        $options = $this->options();
+
+        return $this->render($doc, $specimen, $options, $this->fitLevel($doc, $specimen, $options))->output();
+    }
+
+    private function options(): Options
     {
         $options = new Options();
         $options->setChroot([public_path('documents-assets')]);
@@ -104,15 +119,48 @@ class DocumentRenderer
             }
         }
 
+        return $options;
+    }
+
+    /**
+     * Palier de resserrement (0 = mise en page normale) pour que le texte ne passe jamais sous la signature.
+     * Mesuré sur le rendu PDF et appliqué à l'identique à l'aperçu écran (mis en cache par version du dossier).
+     */
+    public function fitLevel(OfficialDocument $doc, bool|string|null $specimen = null, ?Options $options = null): int
+    {
+        if (! in_array($doc->type->code, self::FIT_TYPES, true)) {
+            return 0;
+        }
+        $key = 'evc-fit:'.$doc->id.':'.optional($doc->updated_at)->timestamp.':'.config('evc.template_version').':'
+            .md5(json_encode([$doc->details, $doc->reference, $doc->issued_at, $specimen ?? $this->watermarkFor($doc)]));
+
+        return Cache::remember($key, now()->addDays(30), function () use ($doc, $specimen, $options) {
+            $options ??= $this->options();
+            for ($fit = 0; $fit < self::FIT_LEVELS; $fit++) {
+                $box = [];
+                $this->render($doc, $specimen, $options, $fit, $box);
+                if (! $this->overflows($box)) {
+                    return $fit;
+                }
+            }
+
+            return self::FIT_LEVELS;
+        });
+    }
+
+    private function render(OfficialDocument $doc, bool|string|null $specimen, Options $options, int $fit, ?array &$box = null): Dompdf
+    {
+        $box = [];
         $dompdf = new Dompdf($options);
-        $dompdf->loadHtml($this->html($doc, true, $specimen), 'UTF-8');
+        $this->watchLayout($dompdf, $box);
+        $dompdf->loadHtml($this->html($doc, true, $specimen, false, $fit), 'UTF-8');
         $dompdf->setPaper('A4', in_array($doc->type->code, self::LANDSCAPE, true) ? 'landscape' : 'portrait');
         $dompdf->addInfo('Title', $doc->type->label.' — '.$doc->holder->full_name);
         $dompdf->addInfo('Author', config('evc.school'));
         $dompdf->addInfo('Subject', $doc->reference ? 'Document officiel n° '.$doc->reference : 'Aperçu de travail');
         $dompdf->render();
 
-        return $dompdf->output();
+        return $dompdf;
     }
 
     /**
@@ -184,6 +232,30 @@ class DocumentRenderer
             ['motif' => $motif, 'ancien' => $old, 'nouveau' => ['fichier' => $path, 'sha256' => $hash]], $user->id);
 
         return $path;
+    }
+
+    /** Relève, pendant le rendu, le bas du bloc de texte (.ac) et le haut de la zone de signature (.abot). */
+    private function watchLayout(Dompdf $dompdf, array &$box): void
+    {
+        $dompdf->setCallbacks([['event' => 'end_frame', 'f' => function ($frame) use (&$box) {
+            $node = $frame->get_node();
+            if (! $node instanceof \DOMElement) {
+                return;
+            }
+            $classes = explode(' ', (string) $node->getAttribute('class'));
+            $b = $frame->get_border_box();
+            if (in_array('ac', $classes, true)) {
+                $box['content'] = max($box['content'] ?? 0, $b['y'] + $b['h']);
+            } elseif (in_array('abot', $classes, true)) {
+                $box['bottom'] = $b['y'];
+            }
+        }]]);
+    }
+
+    /** Vrai si le texte descend dans la zone de signature (marge de 3 mm). */
+    private function overflows(array $box): bool
+    {
+        return isset($box['content'], $box['bottom']) && $box['content'] > $box['bottom'] - 3 * 72 / 25.4;
     }
 
     /** Certificat publié du titulaire (cité dans la lettre de recommandation). */

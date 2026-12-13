@@ -32,6 +32,6 @@ body { background: {{ $embed ? '#fff' : '#e9e4d8' }}; }
 @unless ($pdf || $embed)
     <div class="bar">{{ $title }} @if ($ctx['specimen']) — aperçu de travail, non valable @endif <button type="button" onclick="window.print()">Imprimer</button></div>
 @endunless
-<div class="sheet">@include('documents.'.$ctx['type'], ['c' => $ctx, 'asset' => $asset])</div>
+<div class="sheet{{ ($fit ?? 0) ? ' fit'.$fit : '' }}">@include('documents.'.$ctx['type'], ['c' => $ctx, 'asset' => $asset])</div>
 </body>
 </html>
