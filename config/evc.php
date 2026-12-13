@@ -111,7 +111,7 @@ return [
     | (mise en page officielle EVC). Le PDF est figé et son empreinte SHA-256
     | enregistrée au moment de la délivrance.
     */
-    'template_version' => '2026.1',
+    'template_version' => '2026.2',
 
     'verification_host' => env('EVC_VERIFICATION_HOST', 'verification.ecolevirtuelledescreatifs.com'),
 

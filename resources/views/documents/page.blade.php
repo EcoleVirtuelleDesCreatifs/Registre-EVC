@@ -24,26 +24,8 @@ body { background: {{ $embed ? '#fff' : '#e9e4d8' }}; }
 </style>
 @include('documents.partials.styles')
 @if ($pdf)
-<style>
-/* Le moteur PDF calcule des interlignes plus grands que le navigateur : on les resserre pour un rendu identique. */
-.dp .cc .inst { line-height: 1.05; } .dp .cc .place { line-height: 1.2; }
-.dp .cc .lead { margin-top: 5mm; line-height: 1.22; }
-.dp .cc .name { margin-top: 2mm; line-height: 1; }
-.dp .cc .lead2 { margin-top: 1.2mm; line-height: 1.2; }
-.dp .cc .title { line-height: 1.12; } .dp .cc .prog { line-height: 1.2; } .dp .cc .mention { line-height: 1.2; }
-.dp .cc .body { margin-top: 1.6mm; line-height: 1.2; }
-.dp .cc .formula { margin-top: 2.2mm; line-height: 1.28; }
-.dp .csig .who, .dp .csig .role, .dp .asig .who, .dp .asig .role, .dp .asig .t { line-height: 1.25; }
-.dp .ac .pp { line-height: 1.38; } .dp .ac .nm { line-height: 1.15; }
-.dp .ac table.card td { line-height: 1.3; } .dp .ac .note { line-height: 1.35; }
-.dp .ac .intro { line-height: 1.3; } .dp .ac table.ms td { line-height: 1.3; }
-.dp .ac .formula { line-height: 1.38; } .dp .abot .date { line-height: 1.3; }
-.dp .lbody p, .dp .lbody .closing { line-height: 1.42; } .dp .lfoot { line-height: 1.3; }
-.dp .qrbox .ph { padding-top: 0; line-height: 1.25; }
-.dp .cc { top: 13mm; } .dp .cc .logo { height: 11mm; } .dp .cc .inst { margin-top: 1.5mm; }
-.dp .cc .lead { margin-top: 4mm; } .dp .cc .title { margin-top: .5mm; }
-.dp .seal { bottom: 27mm; }
-</style>
+{{-- Interligne « normal » de Lora dans les navigateurs (hhea) : dompdf utiliserait 1.2. --}}
+<style>body { line-height: 1.28; }</style>
 @endif
 </head>
 <body>
