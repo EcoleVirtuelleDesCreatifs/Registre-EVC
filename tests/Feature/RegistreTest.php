@@ -139,6 +139,18 @@ class RegistreTest extends TestCase
         $this->get('/v/'.$ref.'/document?embed=1')->assertOk()->assertSee('Awa Koné');
         $this->get('/v/EVC-DG-2026-9999/document')->assertNotFound();
 
+        // Regénération du PDF publié : Direction générale uniquement, motif obligatoire, traçée
+        $before = $doc->fresh()->pdf_sha256;
+        $dg->forceFill(['two_factor_secret' => 'TEST', 'two_factor_confirmed_at' => now()])->save();
+        $this->withSession(['2fa_passed' => true]);
+        $this->actingAs($secretariat)->post('/admin/documents/'.$doc->id.'/regenerer-publie', ['motif' => 'Correction de mise en page'])->assertForbidden();
+        $this->actingAs($dg)->post('/admin/documents/'.$doc->id.'/regenerer-publie', ['motif' => 'court'])->assertSessionHasErrors('motif');
+        $this->actingAs($dg)->post('/admin/documents/'.$doc->id.'/regenerer-publie', ['motif' => 'Correction de mise en page'])->assertSessionHasNoErrors();
+        $doc->refresh();
+        $this->assertNotSame($before, $doc->pdf_sha256);
+        $this->assertSame($doc->generated_sha256, $doc->pdf_sha256);
+        $this->assertDatabaseHas('document_audit_logs', ['action' => 'regeneration', 'document_id' => $doc->id]);
+
         // Révocation
         $wf->revoke($doc->fresh(), $dg, 'Erreur matérielle constatée sur le dossier.');
         $this->get('/v/'.$ref)->assertOk()->assertSee('Révoqué');

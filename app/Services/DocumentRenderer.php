@@ -152,6 +152,40 @@ class DocumentRenderer
         return $path;
     }
 
+    /**
+     * Direction générale : remplace le PDF d'un document publié par une version produite avec le gabarit actuel
+     * (correction de mise en page). L'ancien fichier est conservé ; ancienne et nouvelle empreinte sont tracées.
+     */
+    public function regeneratePublished(OfficialDocument $doc, User $user, string $motif): string
+    {
+        if ($doc->is_legacy) {
+            throw new WorkflowException('Les documents historiques ne sont pas regénérés : leur PDF d’origine fait foi.');
+        }
+        if ($doc->status !== 'publie' || ! $doc->reference) {
+            throw new WorkflowException('Seul un document publié peut être regénéré par cette action.');
+        }
+
+        $bytes = $this->pdf($doc, false);
+        $hash = hash('sha256', $bytes);
+        $path = 'documents/'.$doc->reference.'-'.Str::lower(Str::random(8)).'.pdf';
+        Storage::disk('local')->put($path, $bytes);
+
+        $old = ['fichier' => $doc->pdf_path, 'sha256' => $doc->pdf_sha256, 'gabarit' => $doc->template_version];
+        $doc->update([
+            'generated_pdf_path' => $path,
+            'generated_sha256' => $hash,
+            'generated_at' => now(),
+            'template_version' => config('evc.template_version'),
+            'pdf_path' => $path,
+            'pdf_sha256' => $hash,
+            'updated_by' => $user->id,
+        ]);
+        AuditLogger::log('regeneration', 'PDF publié regénéré (gabarit '.config('evc.template_version').') : '.$motif, $doc, null,
+            ['motif' => $motif, 'ancien' => $old, 'nouveau' => ['fichier' => $path, 'sha256' => $hash]], $user->id);
+
+        return $path;
+    }
+
     /** Certificat publié du titulaire (cité dans la lettre de recommandation). */
     private function certificateOf(OfficialDocument $doc): ?string
     {

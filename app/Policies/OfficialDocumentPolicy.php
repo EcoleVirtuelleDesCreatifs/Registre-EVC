@@ -63,6 +63,12 @@ class OfficialDocumentPolicy
         return $user->hasPermission('documents.deliver') && $doc->status === 'approuve' && $doc->reference && ! $doc->is_legacy;
     }
 
+    /** Regénérer le PDF d'un document publié (nouveau gabarit) : Direction générale uniquement. */
+    public function regeneratePublished(User $user, OfficialDocument $doc): bool
+    {
+        return $user->hasPermission('documents.publish') && $doc->status === 'publie' && $doc->reference && ! $doc->is_legacy;
+    }
+
     public function attach(User $user, OfficialDocument $doc): bool
     {
         // Le PDF signé se joint après la délivrance (la référence doit figurer dessus).

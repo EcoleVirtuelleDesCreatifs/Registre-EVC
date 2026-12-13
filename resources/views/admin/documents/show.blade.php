@@ -206,6 +206,20 @@
                             <form method="POST" action="{{ route('admin.documents.generate', $document) }}">@csrf<button class="btn ghost" type="submit">{{ $document->generated_pdf_path ? 'Regénérer le PDF' : 'Générer le PDF' }}</button></form>
                         @endcan
                     </div>
+                    @can('regeneratePublished', $document)
+                        <details class="action" style="margin-top:12px">
+                            <summary style="cursor:pointer;font-weight:600">Regénérer le PDF publié avec le gabarit actuel</summary>
+                            <form method="POST" action="{{ route('admin.documents.regenerate-published', $document) }}" style="margin-top:10px">
+                                @csrf
+                                <p class="small" style="margin-top:0">Remplace le PDF publié (téléchargé depuis la page de vérification) par la version de l’aperçu ci-dessus.
+                                    L’empreinte SHA-256 change ; l’ancien fichier et son empreinte restent dans l’historique.
+                                    @if ($document->pdf_path && $document->pdf_path !== $document->generated_pdf_path) <strong>Attention : le PDF actuel est un fichier joint (version signée) ; il sera remplacé.</strong>@endif</p>
+                                <textarea class="f" name="motif" rows="2" required minlength="10" maxlength="500" placeholder="Motif (ex. : correction de mise en page du gabarit)">{{ old('motif') }}</textarea>
+                                @error('motif')<div class="err-text">{{ $message }}</div>@enderror
+                                <div class="acts"><button class="btn" type="submit">Regénérer le PDF publié</button></div>
+                            </form>
+                        </details>
+                    @endcan
                 @endif
                 @if ($document->pdf_sha256)
                     <p class="fileinfo" style="word-break:break-all;margin-bottom:0">Empreinte SHA-256 du PDF {{ $document->status === 'publie' ? 'publié' : 'officiel' }} :<br><code>{{ $document->pdf_sha256 }}</code></p>
