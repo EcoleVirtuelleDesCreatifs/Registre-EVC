@@ -21,6 +21,9 @@ class DocumentRenderer
 {
     private const LANDSCAPE = ['certificat'];
 
+    /** 1 / 1,28 : hauteur de ligne de Lora (ascendante 1006 + descendante 274, pour 1000 unités). */
+    public const FONT_HEIGHT_RATIO = 0.78125;
+
     /** Données transmises au gabarit. */
     public function context(OfficialDocument $doc, bool|string $specimen = false): array
     {
@@ -89,6 +92,9 @@ class DocumentRenderer
         $options->setIsFontSubsettingEnabled(true);
         $options->setDefaultFont('Lora');
         $options->setDpi(150);
+        // dompdf multiplie chaque interligne par (hauteur de la police / corps). Pour Lora (boîte 1,28 × 1,1 par défaut),
+        // les lignes étaient ~1,4 fois plus espacées qu'à l'écran. Ce ratio ramène l'interligne PDF à celui du navigateur.
+        $options->setFontHeightRatio(self::FONT_HEIGHT_RATIO);
         $options->setFontDir(storage_path('app/dompdf-fonts'));
         $options->setFontCache(storage_path('app/dompdf-fonts'));
         $options->setTempDir(storage_path('app/dompdf-tmp'));
