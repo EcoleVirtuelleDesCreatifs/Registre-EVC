@@ -285,6 +285,19 @@ class DocumentController extends Controller
         return back()->with('status', 'PDF officiel généré. Imprimez-le pour signature, puis publiez le document.');
     }
 
+    public function regeneratePublished(Request $request, OfficialDocument $document, DocumentRenderer $renderer)
+    {
+        Gate::authorize('regeneratePublished', $document);
+        $data = $request->validate(['motif' => ['required', 'string', 'min:10', 'max:500']]);
+        try {
+            $renderer->regeneratePublished($document, $request->user(), $data['motif']);
+        } catch (\App\Services\WorkflowException $e) {
+            return back()->withErrors(['workflow' => $e->getMessage()]);
+        }
+
+        return back()->with('status', 'PDF publié regénéré avec le gabarit actuel. L’ancien fichier reste dans l’historique.');
+    }
+
     /** Texte type de la lettre de recommandation, proposé dans le formulaire. */
     public function templateText(Request $request)
     {

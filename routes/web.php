@@ -71,6 +71,7 @@ Route::prefix('admin')->name('admin.')->group(function () {
             Route::post('/documents/{document}/fichiers', [DocumentController::class, 'attach'])->name('documents.attach');
             Route::get('/documents/{document}/document', [DocumentController::class, 'render'])->name('documents.render');
             Route::post('/documents/{document}/generer', [DocumentController::class, 'regenerate'])->name('documents.generate');
+            Route::post('/documents/{document}/regenerer-publie', [DocumentController::class, 'regeneratePublished'])->name('documents.regenerate-published');
             Route::patch('/documents/{document}/consultation', [DocumentController::class, 'togglePublic'])->name('documents.consultation');
 
             // Workflow
