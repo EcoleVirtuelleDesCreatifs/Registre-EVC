@@ -235,7 +235,8 @@ class DocumentWorkflow
     private function notifyHolder(OfficialDocument $doc): void
     {
         $email = $doc->holder?->email;
-        if (! $email) {
+        // Dossier My EVC : l'étudiant est déjà prévenu par My EVC (« Certificat délivré »).
+        if (! $email || $doc->source === 'my_evc') {
             return;
         }
         try {

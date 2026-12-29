@@ -10,6 +10,7 @@ use App\Services\AuditLogger;
 use App\Support\Reference;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\DB;
+use Illuminate\Support\Facades\Storage;
 use Illuminate\Validation\Rule;
 
 /**
@@ -24,6 +25,33 @@ class MyEvcController extends Controller
         $doc = OfficialDocument::with(['type', 'holder'])->where('reference', Reference::normalize($reference))->first();
 
         return $doc ? response()->json($this->present($doc)) : response()->json(['message' => 'Référence inconnue.'], 404);
+    }
+
+    /** Suivi d'un dossier transmis par My EVC (interrogé chaque minute par « registre:sync »). */
+    public function dossier(Request $request, int $document)
+    {
+        $data = $request->validate(['matricule' => 'required|string|max:80']);
+        $doc = OfficialDocument::with(['type', 'holder'])->whereKey($document)
+            ->whereHas('holder', fn ($q) => $q->where('external_id', $data['matricule']))->firstOrFail();
+
+        return response()->json($this->present($doc));
+    }
+
+    /** PDF officiel d'un document publié, remis à My EVC après contrôle d'intégrité. */
+    public function pdf(Request $request, string $reference)
+    {
+        $data = $request->validate(['matricule' => 'required|string|max:80']);
+        $doc = OfficialDocument::where('reference', Reference::normalize($reference))
+            ->whereHas('holder', fn ($q) => $q->where('external_id', $data['matricule']))->firstOrFail();
+        abort_unless($doc->status === 'publie' && $doc->pdf_path && $doc->pdf_sha256, 409, 'Le PDF officiel n’est pas disponible.');
+        $disk = Storage::disk('local');
+        abort_unless($disk->exists($doc->pdf_path), 404);
+        abort_unless(hash_equals($doc->pdf_sha256, hash_file('sha256', $disk->path($doc->pdf_path))), 409, 'L’intégrité du PDF ne peut pas être confirmée.');
+
+        return $disk->download($doc->pdf_path, $doc->reference.'.pdf', [
+            'Content-Type' => 'application/pdf', 'Cache-Control' => 'no-store, private',
+            'X-Document-SHA256' => $doc->pdf_sha256,
+        ]);
     }
 
     public function holderDocuments(string $externalId)
@@ -96,6 +124,7 @@ class MyEvcController extends Controller
     private function present(OfficialDocument $d): array
     {
         return [
+            'id' => $d->id,
             'reference' => $d->reference,
             'type' => $d->type->code,
             'formation' => $d->formation,
@@ -103,6 +132,11 @@ class MyEvcController extends Controller
             'matricule' => $d->holder->external_id,
             'statut' => $d->status,
             'delivre_le' => $d->issued_at?->toDateString(),
+            'mention' => $d->detail('mention'),
+            'pdf_disponible' => $d->status === 'publie' && filled($d->pdf_path) && filled($d->pdf_sha256)
+                && Storage::disk('local')->exists($d->pdf_path),
+            'pdf_sha256' => $d->status === 'publie' ? $d->pdf_sha256 : null,
+            'template_version' => $d->template_version,
             'url_verification' => $d->isPublic() ? route('public.show', $d->reference) : null,
         ];
     }

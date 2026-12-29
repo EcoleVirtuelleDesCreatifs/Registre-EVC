@@ -11,6 +11,8 @@ use Illuminate\Support\Facades\Route;
 */
 Route::prefix('v1')->middleware(['api.token', 'throttle:api'])->group(function () {
     Route::get('/documents/{reference}', [MyEvcController::class, 'show']);
+    Route::get('/documents/{reference}/pdf', [MyEvcController::class, 'pdf']);
+    Route::get('/dossiers/{document}', [MyEvcController::class, 'dossier'])->whereNumber('document');
     Route::get('/apprenants/{externalId}/documents', [MyEvcController::class, 'holderDocuments']);
     Route::post('/dossiers', [MyEvcController::class, 'storeDossier']);
 });
