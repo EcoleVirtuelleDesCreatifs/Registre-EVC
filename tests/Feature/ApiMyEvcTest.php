@@ -89,4 +89,16 @@ class ApiMyEvcTest extends TestCase
         OfficialDocument::whereKey($id)->update(['reference' => 'EVC-DG-2026-0098', 'status' => 'approuve']);
         $this->api()->getJson('/api/v1/documents/EVC-DG-2026-0098/pdf?matricule=EVC-26-0099')->assertStatus(409);
     }
+
+    public function test_liste_des_documents_delivres(): void
+    {
+        $this->publier($this->transmettre());
+        $this->api()->postJson('/api/v1/dossiers', ['matricule' => 'EVC-26-0100', 'nom' => 'Brouillon Seul', 'type' => 'certificat', 'formation' => 'CM'])->assertCreated();
+        $r = $this->api()->getJson('/api/v1/documents?type=certificat')->assertOk()->assertJsonCount(1, 'documents')
+            ->assertJson(['page' => 1, 'pages' => 1, 'total' => 1]);
+        $r->assertJsonPath('documents.0.reference', 'EVC-DG-2026-0099')->assertJsonPath('documents.0.titulaire', 'Awa Koné')->assertJsonPath('documents.0.statut', 'publie');
+        $this->assertStringNotContainsString('awa@evc.test', $r->getContent());   // aucune coordonnée dans la liste
+        $this->api()->getJson('/api/v1/documents?type=attestation')->assertOk()->assertJsonCount(0, 'documents');
+        $this->flushHeaders()->getJson('/api/v1/documents')->assertUnauthorized();
+    }
 }

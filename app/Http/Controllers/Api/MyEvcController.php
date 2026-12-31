@@ -20,6 +20,20 @@ use Illuminate\Validation\Rule;
  */
 class MyEvcController extends Controller
 {
+    /** Documents délivrés (publiés ou révoqués), page par page : alimente « Certificats délivrés » dans My EVC. */
+    public function index(Request $request)
+    {
+        $data = $request->validate(['type' => 'nullable|string|max:40', 'par_page' => 'nullable|integer|min:1|max:200']);
+        $page = OfficialDocument::with(['type', 'holder'])->whereIn('status', ['publie', 'revoque'])->whereNotNull('reference')
+            ->when($data['type'] ?? null, fn ($q, $v) => $q->whereHas('type', fn ($t) => $t->where('code', $v)))
+            ->orderByDesc('issued_at')->orderByDesc('id')->paginate((int) ($data['par_page'] ?? 100));
+
+        return response()->json([
+            'documents' => $page->getCollection()->map(fn ($d) => $this->present($d) + ['promotion' => $d->promotion, 'formation_intitule' => $d->formationLabel()])->values(),
+            'page' => $page->currentPage(), 'pages' => $page->lastPage(), 'total' => $page->total(),
+        ]);
+    }
+
     public function show(string $reference)
     {
         $doc = OfficialDocument::with(['type', 'holder'])->where('reference', Reference::normalize($reference))->first();

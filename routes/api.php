@@ -10,6 +10,7 @@ use Illuminate\Support\Facades\Route;
 | Authentification : en-tête « Authorization: Bearer <EVC_API_TOKEN> »
 */
 Route::prefix('v1')->middleware(['api.token', 'throttle:api'])->group(function () {
+    Route::get('/documents', [MyEvcController::class, 'index']);
     Route::get('/documents/{reference}', [MyEvcController::class, 'show']);
     Route::get('/documents/{reference}/pdf', [MyEvcController::class, 'pdf']);
     Route::get('/dossiers/{document}', [MyEvcController::class, 'dossier'])->whereNumber('document');
